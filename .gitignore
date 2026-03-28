@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info/
+build/
+dist/
+.venv/
+uv.lock
+
+# Node
+node_modules/
+.pnpm-store/
+.next/
+out/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+server.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Caching
+.cache/
+*.cache
+
+# Test coverage
+.coverage
+htmlcov/
