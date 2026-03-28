@@ -1,6 +1,3 @@
-# Docker compose for Agent-UI only
-# Backend must run locally: export OS_SECURITY_KEY='...' && uv run python main.py
-
 services:
   agent-ui:
     build:

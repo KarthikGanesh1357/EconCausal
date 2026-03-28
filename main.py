@@ -39,6 +39,6 @@ async def health_check():
 
 if __name__ == "__main__":
     print("Starting CausalEcon AgentOS with AG-UI...")
-    print("AG-UI Chat Interface: http://localhost:8000/agentic_chat/agui")
-    print("API Docs: http://localhost:8000/docs")
-    uvicorn.run(app, host="localhost", port=8000)
+    print("AG-UI Chat Interface: http://0.0.0.0:8000/agentic_chat/agui")
+    print("API Docs: http://0.0.0.0:8000/docs")
+    uvicorn.run(app, host="0.0.0.0", port=8000)
