@@ -18,3 +18,26 @@ services:
       retries: 3
       start_period: 40s
     restart: unless-stopped
+    networks:
+      - causal-network
+
+  agent-ui:
+    build:
+      context: ./agent-ui
+      dockerfile: ../Dockerfile.agent-ui
+    container_name: causal-econ-agent-ui
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_OS_SECURITY_KEY=${OS_SECURITY_KEY:-OSK_KXCX9m5NnSyKAKGrqGxu}
+      - NEXT_PUBLIC_AGNO_URL=http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - causal-network
+
+networks:
+  causal-network:
+    driver: bridge
