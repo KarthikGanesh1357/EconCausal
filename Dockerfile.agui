@@ -1,0 +1,57 @@
+FROM node:20-alpine AS deps
+
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@10.13.1 --activate
+
+COPY ag-ui-frontend/package.json ag-ui-frontend/pnpm-lock.yaml ./
+COPY ag-ui-frontend/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --prod
+
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@10.13.1 --activate
+
+COPY ag-ui-frontend/package.json ag-ui-frontend/pnpm-lock.yaml ./
+COPY ag-ui-frontend/pnpm-workspace.yaml ./
+COPY ag-ui-frontend/nx.json ./
+COPY ag-ui-frontend/tsconfig.base.json ./
+COPY ag-ui-frontend/apps ./apps
+COPY ag-ui-frontend/sdks ./sdks
+COPY ag-ui-frontend/integrations ./integrations
+COPY ag-ui-frontend/middlewares ./middlewares
+COPY ag-ui-frontend/package.json ./package.json
+COPY ag-ui-frontend/tsconfig.json ./tsconfig.json
+
+RUN pnpm install --frozen-lockfile
+
+RUN pnpm run build --projects='sdks/**' 2>/dev/null || true
+RUN pnpm run build --projects='integrations/**' 2>/dev/null || true
+RUN pnpm run build --projects='middlewares/**' 2>/dev/null || true
+RUN pnpm --filter demo-viewer build
+
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV AGNO_URL=${AGNO_URL:-http://backend:8000}
+
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=builder /app/apps/dojo/.next/standalone ./
+COPY --from=builder /app/apps/dojo/.next/static ./public/_next/static
+COPY --from=builder /app/apps/dojo/public ./public
+
+USER nextjs
+
+EXPOSE 3000
+
+ENV PORT 3000
+ENV HOSTNAME "0.0.0.0"
+
+CMD ["node", "server.js"]

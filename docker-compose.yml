@@ -1,0 +1,43 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: causal-econ-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OS_SECURITY_KEY=${OS_SECURITY_KEY:-OSK_KXCX9m5NnSyKAKGrqGxu}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    volumes:
+      - ./data:/app/data:ro
+    networks:
+      - causal-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  agui:
+    build:
+      context: .
+      dockerfile: Dockerfile.agui
+    container_name: causal-econ-agui
+    ports:
+      - "3000:3000"
+    environment:
+      - AGNO_URL=http://backend:8000
+      - NODE_ENV=production
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - causal-network
+    restart: unless-stopped
+
+networks:
+  causal-network:
+    driver: bridge

@@ -31,6 +31,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "service": "causal-econ-backend"}
+
+
 if __name__ == "__main__":
     print("Starting CausalEcon AgentOS with AG-UI...")
     print("AG-UI Chat Interface: http://localhost:8000/agentic_chat/agui")
