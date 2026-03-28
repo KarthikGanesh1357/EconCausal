@@ -5,7 +5,6 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@10.13.1 --activate
 
 COPY ag-ui-frontend/package.json ag-ui-frontend/pnpm-lock.yaml ./
-COPY ag-ui-frontend/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --prod
 
 FROM node:20-alpine AS builder
@@ -18,13 +17,11 @@ COPY ag-ui-frontend/package.json ag-ui-frontend/pnpm-lock.yaml ./
 COPY ag-ui-frontend/pnpm-workspace.yaml ./
 COPY ag-ui-frontend/nx.json ./
 COPY ag-ui-frontend/tsconfig.base.json ./
+COPY ag-ui-frontend/tsconfig.json ./
 COPY ag-ui-frontend/apps ./apps
 COPY ag-ui-frontend/sdks ./sdks
 COPY ag-ui-frontend/integrations ./integrations
 COPY ag-ui-frontend/middlewares ./middlewares
-COPY ag-ui-frontend/package.json ./package.json
-COPY ag-ui-frontend/tsconfig.json ./tsconfig.json
-
 RUN pnpm install --frozen-lockfile
 
 RUN pnpm run build --projects='sdks/**' 2>/dev/null || true

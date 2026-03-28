@@ -1,19 +1,4 @@
-.git
-.gitignore
-*.md
-.env
-.env.*
-.dockerignore
-Dockerfile.*
-docker-compose*
-.docker
-.dockerignore
-node_modules
-.next
-out
-pnpm-lock.yaml
-pnpm-workspace.yaml
-nx.json
+# Exclude large/unnecessary directories
 .git
 .vscode
 .idea
@@ -21,4 +6,16 @@ nx.json
 __pycache__
 *.py[oc]
 .venv
-uv.lock
+out
+.cache
+
+# Exclude environment and config files we don't need
+.env
+.env.*
+*.md
+
+# Exclude Python Docker files (not needed in frontend build)
+Dockerfile.*
+docker-compose*
+Makefile
+.dockerignore
